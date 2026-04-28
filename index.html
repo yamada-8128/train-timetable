@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <title>青梅線 折り返しモニター</title>
+    
+    <style>
+        /* モダンなデザイン（CSS） */
+        :root {
+            --primary-color: #F68B1E; /* 中央線・青梅線オレンジ */
+            --bg-color: #F4F7F6;
+            --text-main: #333333;
+            --text-sub: #666666;
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* ヘッダー */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 16px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* メインコンテンツ（カード型） */
+        .container {
+            width: 90%;
+            max-width: 400px;
+            margin-top: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .label {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        /* カウントダウン部分 */
+        .countdown {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            margin: 16px 0;
+        }
+
+        .number {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            line-height: 1;
+        }
+
+        .unit {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-left: 4px;
+            color: var(--text-main);
+        }
+
+        .seconds {
+            font-size: 1.2rem;
+            color: var(--text-sub);
+            margin-left: 8px;
+            font-weight: normal;
+        }
+
+        /* 次の電車情報 */
+        .next-time {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: #FFF3E0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: inline-block;
+            color: var(--primary-color);
+        }
+
+        .current-time {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-top: 16px;
+        }
+
+        /* 今後の予定リスト */
+        .schedule-list {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .schedule-list h3 {
+            font-size: 1rem;
+            color: var(--text-main);
+            margin-top: 0;
+            border-bottom: 2px solid #EEE;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #F0F0F0;
+            font-size: 1.1rem;
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>青梅線 立川駅 到着モニター</header>
+
+    <div class="container">
+        <div class="card">
+            <div class="label">次の折り返し電車が到着するまで</div>
+            <div class="countdown">
+                <span>あと</span>
+                <span class="number" id="minutes">--</span>
+                <span class="unit">分</span>
+                <span class="seconds" id="seconds">--秒</span>
+            </div>
+            <div class="label">到着予定時刻</div>
+            <div class="next-time" id="nextTrainTime">--:--</div>
+            <div class="current-time" id="currentTime">現在時刻: --:--:--</div>
+        </div>
+
+        <div class="schedule-list">
+            <h3>その後の到着予定</h3>
+            <div id="upcomingList">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- データ準備（JavaScript） --- */
+        // 1本目のデータ
+        const train1 = [
+			"07:48",
+			"09:07",
+			"10:24",
+			"11:44",
+			"13:07",
+			"14:44",
+			"16:05",
+			"17:29",
+			"19:00",
+			"20:44",
+			"22:08",
+			"23:34"
+		];
+        // 2本目のデータ
+        const train2 = [
+			"06:31",
+			"08:09",
+			"09:42",
+			"10:57",
+			"12:44",
+			"14:04",
+			"15:40",
+			"17:08",
+			"18:31",
+			"19:55",
+			"21:08",
+			"22:25",
+			"23:48"
+		];
+        
+        // 2つの配列を合体させて、早い時間順に並び替える
+        const allArrivals = [...train1, ...train2].sort();
+
+        /* --- 計算と画面表示の処理 --- */
+        function updateTimer() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentSecond = now.getSeconds();
+            const currentTotalSeconds = currentHour * 3600 + currentMinute * 60 + currentSecond;
+
+            // 画面の「現在時刻」を更新
+            document.getElementById('currentTime').innerText = 
+                `現在時刻: ${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}:${String(currentSecond).padStart(2, '0')}`;
+
+            let targetTrainIndex = -1;
+
+            // 現在時刻より未来の到着時間を探す
+            for (let i = 0; i < allArrivals.length; i++) {
+                const [th, tm] = allArrivals[i].split(':').map(Number);
+                const trainTotalSeconds = th * 3600 + tm * 60;
+                
+                if (trainTotalSeconds > currentTotalSeconds) {
+                    targetTrainIndex = i;
+                    break;
+                }
+            }
+
+            // もし今日の電車がもう無い場合は、明日の始発をターゲットにする
+            let isTomorrow = false;
+            if (targetTrainIndex === -1) {
+                targetTrainIndex = 0;
+                isTomorrow = true;
+            }
+
+            // ターゲットの時間を秒に変換
+            const targetTrainTime = allArrivals[targetTrainIndex];
+            const [nth, ntm] = targetTrainTime.split(':').map(Number);
+            let targetTotalSeconds = nth * 3600 + ntm * 60;
+            if (isTomorrow) {
+                targetTotalSeconds += 24 * 3600; // 明日の場合は24時間足す
+            }
+
+            // あと何分何秒か計算
+            const diffSeconds = targetTotalSeconds - currentTotalSeconds;
+            const remainingMinutes = Math.floor(diffSeconds / 60);
+            const remainingSecs = diffSeconds % 60;
+
+            // 画面に数値を反映
+            document.getElementById('minutes').innerText = remainingMinutes;
+            document.getElementById('seconds').innerText = String(remainingSecs).padStart(2, '0') + '秒';
+            document.getElementById('nextTrainTime').innerText = targetTrainTime;
+
+            // 「その後の予定」リストを更新（最大3件表示）
+            const listContainer = document.getElementById('upcomingList');
+            listContainer.innerHTML = ''; // 一旦クリア
+            
+            for (let i = 1; i <= 3; i++) {
+                // 配列の最後まで行ったら最初（翌日）に戻る処理
+                let nextIndex = (targetTrainIndex + i) % allArrivals.length;
+                let nextTime = allArrivals[nextIndex];
+                
+                let div = document.createElement('div');
+                div.className = 'schedule-item';
+                div.innerHTML = `<span>次発 ${i+1}</span><span>${nextTime}</span>`;
+                listContainer.appendChild(div);
+            }
+        }
+
+        // アプリ起動時に1回実行し、その後は1秒ごとに更新し続ける
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    </script>
+</body>
+</html>
