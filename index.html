@@ -1,277 +1,448 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    
-    <title>青梅線 折り返しモニター</title>
-    
-    <style>
-        /* モダンなデザイン（CSS） */
-        :root {
-            --primary-color: #F68B1E; /* 中央線・青梅線オレンジ */
-            --bg-color: #F4F7F6;
-            --text-main: #333333;
-            --text-sub: #666666;
-            --card-bg: #FFFFFF;
-        }
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<title>青梅線 折り返しモニター</title>
+	
+	<style>
+		:root {
+			--primary-color: #F68B1E;
+			--bg-color: #F4F7F6;
+			--text-main: #333333;
+			--text-sub: #666666;
+			--card-bg: #FFFFFF;
+		}
 
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
+		body {
+			margin: 0; padding: 0;
+			font-family: 'Helvetica Neue', Arial, sans-serif;
+			background-color: var(--bg-color);
+			color: var(--text-main);
+			display: flex; flex-direction: column; align-items: center;
+			min-height: 100vh;
+		}
 
-        /* ヘッダー */
-        header {
-            background-color: var(--primary-color);
-            color: white;
-            width: 100%;
-            text-align: center;
-            padding: 16px 0;
-            font-size: 1.2rem;
-            font-weight: bold;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
+		header {
+			background-color: var(--primary-color); color: white;
+			width: 100%; text-align: center; padding: 16px 0;
+			font-size: 1.2rem; font-weight: bold;
+			box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+		}
 
-        /* メインコンテンツ（カード型） */
-        .container {
-            width: 90%;
-            max-width: 400px;
-            margin-top: 24px;
-        }
+		.container { width: 90%; max-width: 400px; margin-top: 24px; }
+		.card {
+			background-color: var(--card-bg); border-radius: 16px;
+			padding: 24px; text-align: center; margin-bottom: 20px;
+			box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+		}
 
-        .card {
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-            text-align: center;
-            margin-bottom: 20px;
-        }
+		/* ダイヤの種類表示（平日/土日祝） */
+		.schedule-type {
+			display: inline-block; padding: 4px 12px;
+			border-radius: 20px; font-size: 0.85rem; font-weight: bold;
+			margin-bottom: 12px;
+		}
+		.type-weekday { background-color: #E3F2FD; color: #1976D2; }
+		.type-weekend { background-color: #FFEBEE; color: #D32F2F; }
 
-        .label {
-            font-size: 0.9rem;
-            color: var(--text-sub);
-            margin-bottom: 8px;
-        }
+		.label { font-size: 0.9rem; color: var(--text-sub); margin-bottom: 8px; }
+		.countdown { display: flex; justify-content: center; align-items: baseline; margin: 12px 0; }
+		.number { font-size: 4rem; font-weight: bold; color: var(--primary-color); line-height: 1; }
+		.unit { font-size: 1.5rem; font-weight: bold; margin-left: 4px; }
+		.seconds { font-size: 1.2rem; color: var(--text-sub); margin-left: 8px; }
 
-        /* カウントダウン部分 */
-        .countdown {
-            display: flex;
-            justify-content: center;
-            align-items: baseline;
-            margin: 16px 0;
-        }
+		/* 詳細時間の表示 */
+		.detail-box {
+			background: #FFF3E0; border-radius: 8px; padding: 12px; margin-top: 16px;
+		}
+		.detail-time { font-size: 1.3rem; font-weight: bold; color: var(--primary-color); }
+		.destination { font-size: 0.9rem; color: var(--text-sub); }
+		.current-time { font-size: 0.85rem; color: var(--text-sub); margin-top: 16px; }
 
-        .number {
-            font-size: 4rem;
-            font-weight: bold;
-            color: var(--primary-color);
-            line-height: 1;
-        }
-
-        .unit {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-left: 4px;
-            color: var(--text-main);
-        }
-
-        .seconds {
-            font-size: 1.2rem;
-            color: var(--text-sub);
-            margin-left: 8px;
-            font-weight: normal;
-        }
-
-        /* 次の電車情報 */
-        .next-time {
-            font-size: 1.5rem;
-            font-weight: bold;
-            background: #FFF3E0;
-            padding: 8px 16px;
-            border-radius: 8px;
-            display: inline-block;
-            color: var(--primary-color);
-        }
-
-        .current-time {
-            font-size: 0.85rem;
-            color: var(--text-sub);
-            margin-top: 16px;
-        }
-
-        /* 今後の予定リスト */
-        .schedule-list {
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 16px 24px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-        }
-
-        .schedule-list h3 {
-            font-size: 1rem;
-            color: var(--text-main);
-            margin-top: 0;
-            border-bottom: 2px solid #EEE;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
-        }
-
-        .schedule-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #F0F0F0;
-            font-size: 1.1rem;
-        }
-
-        .schedule-item:last-child {
-            border-bottom: none;
-        }
-    </style>
+		.schedule-list {
+			background-color: var(--card-bg); border-radius: 16px;
+			padding: 16px 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+		}
+		.schedule-list h3 { font-size: 1rem; margin-top: 0; border-bottom: 2px solid #EEE; padding-bottom: 8px; }
+		.schedule-item {
+			display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid #F0F0F0;
+		}
+		.schedule-item:last-child { border-bottom: none; }
+		.item-row { display: flex; justify-content: space-between; align-items: center; }
+		.item-times { font-weight: bold; font-size: 1.1rem; }
+		.item-dest { font-size: 0.85rem; color: var(--text-sub); }
+	</style>
 </head>
 <body>
 
-    <header>青梅線 立川駅 到着モニター</header>
+	<header>立川駅 折り返しモニター</header>
 
-    <div class="container">
-        <div class="card">
-            <div class="label">次の折り返し電車が到着するまで</div>
-            <div class="countdown">
-                <span>あと</span>
-                <span class="number" id="minutes">--</span>
-                <span class="unit">分</span>
-                <span class="seconds" id="seconds">--秒</span>
-            </div>
-            <div class="label">到着予定時刻</div>
-            <div class="next-time" id="nextTrainTime">--:--</div>
-            <div class="current-time" id="currentTime">現在時刻: --:--:--</div>
-        </div>
+	<div class="container">
+		<div class="card">
+			<div id="scheduleTypeBadge" class="schedule-type type-weekday">判定中...</div>
+			
+			<div class="label">次の折り返し電車が到着するまで</div>
+			<div class="countdown">
+				<span class="number" id="minutes">--</span><span class="unit">分</span>
+				<span class="seconds" id="seconds">--秒</span>
+			</div>
+			
+			<div class="detail-box">
+				<div class="label">到着 → 出発</div>
+				<div class="detail-time" id="nextTrainTime">--:-- → --:--</div>
+				<div class="destination" id="nextTrainDest">(--行)</div>
+			</div>
+			
+			<div class="current-time" id="currentTime">現在時刻: --:--:--</div>
+		</div>
 
-        <div class="schedule-list">
-            <h3>その後の到着予定</h3>
-            <div id="upcomingList">
-                </div>
-        </div>
-    </div>
+		<div class="schedule-list">
+			<h3>その後の予定</h3>
+			<div id="upcomingList"></div>
+		</div>
+	</div>
 
-    <script>
-        /* --- データ準備（JavaScript） --- */
-        // 1本目のデータ
-        const train1 = [
-			"07:48",
-			"09:07",
-			"10:24",
-			"11:44",
-			"13:07",
-			"14:44",
-			"16:05",
-			"17:29",
-			"19:00",
-			"20:44",
-			"22:08",
-			"23:34"
-		];
-        // 2本目のデータ
-        const train2 = [
-			"06:31",
-			"08:09",
-			"09:42",
-			"10:57",
-			"12:44",
-			"14:04",
-			"15:40",
-			"17:08",
-			"18:31",
-			"19:55",
-			"21:08",
-			"22:25",
-			"23:48"
-		];
-        
-        // 2つの配列を合体させて、早い時間順に並び替える
-        const allArrivals = [...train1, ...train2].sort();
+	<script>
+		/* --- 1. Pythonで出力したデータをここに貼り付けます --- */
+		// ※データは仮のものを入れています。Pythonで出力した本物のデータで上書きしてください。
+		const weekdaySchedule = [
+  {
+	"arrival": "06:31",
+	"departure": "06:54",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "07:48",
+	"departure": "07:56",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "08:09",
+	"departure": "08:30",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "09:07",
+	"departure": "09:13",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "09:42",
+	"departure": "09:48",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "10:24",
+	"departure": "10:33",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "10:57",
+	"departure": "11:26",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "11:44",
+	"departure": "11:51",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "12:44",
+	"departure": "12:51",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "13:07",
+	"departure": "13:27",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "14:04",
+	"departure": "14:27",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "14:44",
+	"departure": "14:51",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "15:40",
+	"departure": "15:51",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "16:05",
+	"departure": "16:24",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "17:08",
+	"departure": "17:22",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "17:29",
+	"departure": "17:47",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "18:31",
+	"departure": "18:37",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "19:00",
+	"departure": "19:29",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "19:55",
+	"departure": "20:01",
+	"destination": "河辺"
+  },
+  {
+	"arrival": "20:44",
+	"departure": "20:53",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "21:08",
+	"departure": "21:27",
+	"destination": "河辺"
+  },
+  {
+	"arrival": "22:08",
+	"departure": "22:20",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "22:25",
+	"departure": "22:32",
+	"destination": "青梅"
+  }
+];
+const weekendSchedule = [
+  {
+	"arrival": "06:11",
+	"departure": "06:19",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "07:37",
+	"departure": "07:56",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "08:41",
+	"departure": "08:48",
+	"destination": "河辺"
+  },
+  {
+	"arrival": "09:15",
+	"departure": "09:25",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "09:55",
+	"departure": "10:04",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "10:40",
+	"departure": "10:51",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "11:23",
+	"departure": "11:29",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "12:08",
+	"departure": "12:26",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "12:44",
+	"departure": "13:03",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "13:44",
+	"departure": "14:02",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "14:19",
+	"departure": "14:29",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "15:19",
+	"departure": "15:36",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "15:44",
+	"departure": "16:23",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "16:49",
+	"departure": "16:55",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "17:34",
+	"departure": "17:40",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "18:09",
+	"departure": "18:29",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "18:55",
+	"departure": "19:27",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "19:48",
+	"departure": "19:57",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "20:45",
+	"departure": "21:00",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "21:18",
+	"departure": "21:24",
+	"destination": "青梅"
+  },
+  {
+	"arrival": "22:37",
+	"departure": "22:52",
+	"destination": "青梅"
+  }
+];
 
-        /* --- 計算と画面表示の処理 --- */
-        function updateTimer() {
-            const now = new Date();
-            const currentHour = now.getHours();
-            const currentMinute = now.getMinutes();
-            const currentSecond = now.getSeconds();
-            const currentTotalSeconds = currentHour * 3600 + currentMinute * 60 + currentSecond;
+		/* --- 2. プログラムの本体 --- */
+		let activeSchedule = [];
 
-            // 画面の「現在時刻」を更新
-            document.getElementById('currentTime').innerText = 
-                `現在時刻: ${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}:${String(currentSecond).padStart(2, '0')}`;
+		// 曜日と祝日を判定してダイヤをセットする関数
+		async function initializeSchedule() {
+			const now = new Date();
+			const dayOfWeek = now.getDay(); // 0:日, 1:月... 6:土
+			let isHoliday = (dayOfWeek === 0 || dayOfWeek === 6); // 土日はtrue
 
-            let targetTrainIndex = -1;
+			// 日本の祝日APIを使って祝日かどうかを判定
+			try {
+				const response = await fetch('https://holidays-jp.github.io/api/v1/date.json');
+				const holidays = await response.json();
+				
+				// YYYY-MM-DD 形式の文字列を作成
+				const yyyy = now.getFullYear();
+				const mm = String(now.getMonth() + 1).padStart(2, '0');
+				const dd = String(now.getDate()).padStart(2, '0');
+				const dateStr = `${yyyy}-${mm}-${dd}`;
+				
+				if (holidays[dateStr]) {
+					isHoliday = true; // 祝日リストに今日の日付があれば休日ダイヤ
+				}
+			} catch (error) {
+				console.error("祝日データの取得に失敗しました。曜日のみで判定します。");
+			}
 
-            // 現在時刻より未来の到着時間を探す
-            for (let i = 0; i < allArrivals.length; i++) {
-                const [th, tm] = allArrivals[i].split(':').map(Number);
-                const trainTotalSeconds = th * 3600 + tm * 60;
-                
-                if (trainTotalSeconds > currentTotalSeconds) {
-                    targetTrainIndex = i;
-                    break;
-                }
-            }
+			// UIと使用するデータを切り替え
+			const badge = document.getElementById('scheduleTypeBadge');
+			if (isHoliday) {
+				activeSchedule = weekendSchedule;
+				badge.innerText = "土日祝日ダイヤ";
+				badge.className = "schedule-type type-weekend";
+			} else {
+				activeSchedule = weekdaySchedule;
+				badge.innerText = "平日ダイヤ";
+				badge.className = "schedule-type type-weekday";
+			}
 
-            // もし今日の電車がもう無い場合は、明日の始発をターゲットにする
-            let isTomorrow = false;
-            if (targetTrainIndex === -1) {
-                targetTrainIndex = 0;
-                isTomorrow = true;
-            }
+			// タイマー更新を開始
+			updateTimer();
+			setInterval(updateTimer, 1000);
+		}
 
-            // ターゲットの時間を秒に変換
-            const targetTrainTime = allArrivals[targetTrainIndex];
-            const [nth, ntm] = targetTrainTime.split(':').map(Number);
-            let targetTotalSeconds = nth * 3600 + ntm * 60;
-            if (isTomorrow) {
-                targetTotalSeconds += 24 * 3600; // 明日の場合は24時間足す
-            }
+		// 時間計算と画面表示の更新
+		function updateTimer() {
+			if (activeSchedule.length === 0) return;
 
-            // あと何分何秒か計算
-            const diffSeconds = targetTotalSeconds - currentTotalSeconds;
-            const remainingMinutes = Math.floor(diffSeconds / 60);
-            const remainingSecs = diffSeconds % 60;
+			const now = new Date();
+			const currentTotalSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
 
-            // 画面に数値を反映
-            document.getElementById('minutes').innerText = remainingMinutes;
-            document.getElementById('seconds').innerText = String(remainingSecs).padStart(2, '0') + '秒';
-            document.getElementById('nextTrainTime').innerText = targetTrainTime;
+			// 時計の表示
+			document.getElementById('currentTime').innerText = 
+				`現在時刻: ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
 
-            // 「その後の予定」リストを更新（最大3件表示）
-            const listContainer = document.getElementById('upcomingList');
-            listContainer.innerHTML = ''; // 一旦クリア
-            
-            for (let i = 1; i <= 3; i++) {
-                // 配列の最後まで行ったら最初（翌日）に戻る処理
-                let nextIndex = (targetTrainIndex + i) % allArrivals.length;
-                let nextTime = allArrivals[nextIndex];
-                
-                let div = document.createElement('div');
-                div.className = 'schedule-item';
-                div.innerHTML = `<span>次発 ${i+1}</span><span>${nextTime}</span>`;
-                listContainer.appendChild(div);
-            }
-        }
+			let targetIndex = -1;
 
-        // アプリ起動時に1回実行し、その後は1秒ごとに更新し続ける
-        updateTimer();
-        setInterval(updateTimer, 1000);
-    </script>
+			// 未来の到着時間を探す
+			for (let i = 0; i < activeSchedule.length; i++) {
+				const [th, tm] = activeSchedule[i].arrival.split(':').map(Number);
+				const trainTotalSeconds = th * 3600 + tm * 60;
+				if (trainTotalSeconds > currentTotalSeconds) {
+					targetIndex = i;
+					break;
+				}
+			}
+
+			// 今日の電車が終了した場合は明日の始発
+			let isTomorrow = false;
+			if (targetIndex === -1) {
+				targetIndex = 0;
+				isTomorrow = true;
+			}
+
+			const targetTrain = activeSchedule[targetIndex];
+			const [nth, ntm] = targetTrain.arrival.split(':').map(Number);
+			let targetTotalSeconds = nth * 3600 + ntm * 60;
+			if (isTomorrow) targetTotalSeconds += 24 * 3600;
+
+			// カウントダウン計算
+			const diffSeconds = targetTotalSeconds - currentTotalSeconds;
+			document.getElementById('minutes').innerText = Math.floor(diffSeconds / 60);
+			document.getElementById('seconds').innerText = String(diffSeconds % 60).padStart(2, '0') + '秒';
+
+			// 到着・出発・行先の表示
+			document.getElementById('nextTrainTime').innerText = `${targetTrain.arrival} 着 ➔ ${targetTrain.departure} 発`;
+			document.getElementById('nextTrainDest').innerText = `${targetTrain.destination}行`;
+
+			// その後の予定リストの更新（3件）
+			const listContainer = document.getElementById('upcomingList');
+			listContainer.innerHTML = ''; 
+			for (let i = 1; i <= 3; i++) {
+				let nextIndex = (targetIndex + i) % activeSchedule.length;
+				let nextTrain = activeSchedule[nextIndex];
+				
+				listContainer.innerHTML += `
+					<div class="schedule-item">
+						<div class="item-row">
+							<span>次発 ${i+1}</span>
+							<span class="item-times">${nextTrain.arrival} ➔ ${nextTrain.departure}</span>
+						</div>
+						<div class="item-row">
+							<span></span>
+							<span class="item-dest">${nextTrain.destination}行</span>
+						</div>
+					</div>`;
+			}
+		}
+
+		// アプリ起動時に初期化処理を走らせる
+		initializeSchedule();
+	</script>
 </body>
 </html>
